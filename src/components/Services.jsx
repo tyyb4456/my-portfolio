@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import ServicePanel from './ServicePanel'
 import Reveal from './Reveal'
 
@@ -36,43 +36,9 @@ const services = [
   },
 ]
 
-function TiltCard({ children, className, style }) {
-  const ref = useRef(null)
-  const rafPending = useRef(false)
-
-  const handleMouseMove = (e) => {
-    if (rafPending.current) return
-    rafPending.current = true
-    requestAnimationFrame(() => {
-      rafPending.current = false
-      const el = ref.current
-      if (!el) return
-      const rect = el.getBoundingClientRect()
-      const x = (e.clientX - rect.left) / rect.width - 0.5
-      const y = (e.clientY - rect.top) / rect.height - 0.5
-      el.style.transform = `perspective(600px) rotateX(${-y * 10}deg) rotateY(${x * 10}deg) scale(1.02)`
-    })
-  }
-
-  const handleMouseLeave = () => {
-    if (ref.current) ref.current.style.transform = 'perspective(600px) rotateX(0) rotateY(0) scale(1)'
-  }
-
-  return (
-    <div
-      ref={ref}
-      className={className}
-      style={{ ...style, willChange: 'transform', transform: 'perspective(600px) rotateX(0) rotateY(0) scale(1)', transition: 'transform 0.12s ease-out' }}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-    >
-      {children}
-    </div>
-  )
-}
-
 export default function Services() {
   const [selectedService, setSelectedService] = useState(null)
+  const closePanel = useCallback(() => setSelectedService(null), [])
 
   return (
     <>
@@ -80,47 +46,47 @@ export default function Services() {
         <div className="max-w-6xl mx-auto">
 
           <Reveal variant="up" className="mb-14 text-center">
-            <p className="text-xs uppercase text-lav mb-3 tracking-[0.25em] font-extrabold">What I do</p>
-            <h2 className="text-4xl md:text-5xl font-black mb-5 tracking-tight">
-              My <span className="text-clay-gradient">Services</span>
+            <h2 className="text-4xl md:text-5xl font-black mb-5 tracking-tight text-cream">
+              My Services
             </h2>
             <p className="text-lg text-muted max-w-2xl mx-auto leading-relaxed">
-              From training deep learning models to deploying full-stack AI systems — I build end-to-end
+              From training deep learning models to deploying full-stack AI systems, I build end-to-end
               solutions that work in production, not just in notebooks.
             </p>
             <a
               href="mailto:igntayyab@gmail.com"
               className="clay-btn clay-btn-primary mt-7 px-7 py-3 text-sm"
             >
-              Start Your Project
+              Contact me
             </a>
           </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {services.map((service, i) => (
-              <Reveal key={service.title} variant="up" delay={i * 120}>
-                <TiltCard
-                  className="clay p-7 group flex flex-col h-full"
+          <Reveal variant="up" delay={100}>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {services.map((service) => (
+                <div
+                  key={service.title}
+                  className="clay clay-hover p-7 group flex flex-col h-full"
                 >
                   <div className="clay-tile w-16 h-16 mb-5">{service.icon}</div>
                   <h3 className="text-xl font-extrabold mb-2 text-cream">{service.title}</h3>
                   <p className="text-muted mb-4 flex-1 leading-relaxed">{service.desc}</p>
-                  <div className="text-sm text-lav/80 font-bold mb-4">{service.sub}</div>
+                  <p className="text-sm text-lav font-bold mb-4">{service.sub}</p>
                   <button
                     onClick={() => setSelectedService(service)}
-                    className="text-cream-soft hover:text-lav text-sm font-extrabold flex items-center gap-1 group-hover:gap-2 transition-all duration-200 w-fit"
+                    className="text-cream-soft hover:text-lav text-sm font-extrabold w-fit"
                   >
-                    Read more <span>→</span>
+                    Read more
                   </button>
-                </TiltCard>
-              </Reveal>
-            ))}
-          </div>
+                </div>
+              ))}
+            </div>
+          </Reveal>
 
         </div>
       </section>
 
-      <ServicePanel service={selectedService} onClose={() => setSelectedService(null)} />
+      <ServicePanel service={selectedService} onClose={closePanel} />
     </>
   )
 }

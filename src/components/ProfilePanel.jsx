@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const experience = [
   {
     role: 'Machine Learning Engineer',
-    company: 'Freelance — Independent Remote',
+    company: 'Freelance, Independent Remote',
     period: '2023 – Present',
     points: [
       'Designed end-to-end ML pipelines: preprocessing, feature engineering, cross-validation, hyperparameter tuning',
@@ -17,12 +17,12 @@ const experience = [
 ]
 
 const projects = [
-  { name: 'WellAI – AI Health Assistant', stack: 'Python · LangChain · FastAPI · React · RAG', desc: 'RAG system for personalized health guidance over medical documents. Recognized at competitive hackathon demo.' },
-  { name: 'Pneumonia & Disease Detection', stack: 'TensorFlow · Keras · CNN · Transfer Learning', desc: '90%+ test accuracy on medical imaging and agricultural datasets using transfer learning and data augmentation.' },
-  { name: 'Gemma RAG System', stack: 'Python · LangGraph · LangChain · ChromaDB', desc: 'Modular RAG pipeline using Gemma LLM for document-based Q&A with optimized chunking and retrieval.' },
-  { name: 'Stock Price Forecasting', stack: 'Python · LSTM · Scikit-learn · Time Series', desc: 'LSTM + ensemble forecasting on Google, Meta & NVIDIA stocks with competitive RMSE benchmarks.' },
-  { name: 'Heart Disease & Bank Churn', stack: 'Scikit-learn · XGBoost · SHAP', desc: '87% AUC on bank churn using gradient boosting with SHAP explainability analysis.' },
-  { name: 'Sales Management App', stack: 'React · FastAPI · REST API', desc: 'Full-stack production app actively used by local SMBs for inventory tracking and sales operations.' },
+  { name: 'WellAI – AI Health Assistant', stack: 'Python, LangChain, FastAPI, React, RAG', desc: 'RAG system for personalized health guidance over medical documents. Recognized at competitive hackathon demo.' },
+  { name: 'Pneumonia & Disease Detection', stack: 'TensorFlow, Keras, CNN, Transfer Learning', desc: '90%+ test accuracy on medical imaging and agricultural datasets using transfer learning and data augmentation.' },
+  { name: 'Gemma RAG System', stack: 'Python, LangGraph, LangChain, ChromaDB', desc: 'Modular RAG pipeline using Gemma LLM for document-based Q&A with optimized chunking and retrieval.' },
+  { name: 'Stock Price Forecasting', stack: 'Python, LSTM, Scikit-learn, Time Series', desc: 'LSTM + ensemble forecasting on Google, Meta & NVIDIA stocks with competitive RMSE benchmarks.' },
+  { name: 'Heart Disease & Bank Churn', stack: 'Scikit-learn, XGBoost, SHAP', desc: '87% AUC on bank churn using gradient boosting with SHAP explainability analysis.' },
+  { name: 'Sales Management App', stack: 'React, FastAPI, REST API', desc: 'Full-stack production app actively used by local SMBs for inventory tracking and sales operations.' },
 ]
 
 const skills = {
@@ -41,30 +41,75 @@ const achievements = [
 export default function ProfilePanel({ open, onClose }) {
   const [mounted, setMounted] = useState(false)
   const [activeTab, setActiveTab] = useState('experience')
+  const panelRef = useRef(null)
 
   useEffect(() => {
-    if (open) {
-      setTimeout(() => setMounted(true), 10)
-      document.body.style.overflow = 'hidden'
-    } else {
+    document.body.style.overflow = open ? 'hidden' : ''
+    if (!open) return
+    const raf = requestAnimationFrame(() => setMounted(true))
+    return () => {
+      cancelAnimationFrame(raf)
       setMounted(false)
       document.body.style.overflow = ''
     }
-    return () => { document.body.style.overflow = '' }
   }, [open])
 
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    if (!open) return
+    const previouslyFocused = document.activeElement
+    const panel = panelRef.current
+    const getFocusable = () =>
+      panel
+        ? Array.from(
+            panel.querySelectorAll(
+              'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'
+            )
+          ).filter((el) => el.offsetParent !== null)
+        : []
+
+    const raf = requestAnimationFrame(() => {
+      const first = getFocusable()[0]
+      ;(first || panel)?.focus()
+    })
+
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose()
+        return
+      }
+      if (e.key !== 'Tab') return
+      const list = getFocusable()
+      if (list.length === 0) {
+        e.preventDefault()
+        panel?.focus()
+        return
+      }
+      const firstEl = list[0]
+      const lastEl = list[list.length - 1]
+      if (e.shiftKey && document.activeElement === firstEl) {
+        e.preventDefault()
+        lastEl.focus()
+      } else if (!e.shiftKey && document.activeElement === lastEl) {
+        e.preventDefault()
+        firstEl.focus()
+      }
+    }
+
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('keydown', onKey)
+      if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus()
+    }
+  }, [open, onClose])
 
   if (!open) return null
 
   const tabs = ['experience', 'projects', 'skills', 'achievements']
 
   return (
-    <div className="fixed inset-0 z-100 flex">
+    <div className="fixed inset-0 z-[100] flex">
       {/* Backdrop */}
       <div
         className={`absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity duration-500 ${mounted ? 'opacity-100' : 'opacity-0'}`}
@@ -73,21 +118,19 @@ export default function ProfilePanel({ open, onClose }) {
 
       {/* Panel */}
       <div
-        className={`relative ml-auto w-full max-w-3xl h-full bg-[var(--panel-bg)] border-l border-[var(--line)] shadow-[var(--panel-shadow)] flex flex-col transition-transform duration-500 ease-out ${mounted ? 'translate-x-0' : 'translate-x-full'}`}
-        style={{ fontFamily: "'JetBrains Mono', 'Fira Code', monospace" }}
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Profile"
+        tabIndex={-1}
+        className={`relative ml-auto w-full max-w-3xl h-full bg-[var(--panel-bg)] border-l border-[var(--line)] shadow-[var(--panel-shadow)] flex flex-col outline-none transition-transform duration-500 ease-out ${mounted ? 'translate-x-0' : 'translate-x-full'}`}
       >
         {/* Top bar */}
         <div className="flex items-center justify-between px-8 py-5 border-b border-[var(--line)] shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="flex gap-1.5">
-              <span className="w-3 h-3 rounded-full bg-red-500/70" />
-              <span className="w-3 h-3 rounded-full bg-yellow-500/70" />
-              <span className="w-3 h-3 rounded-full bg-green-500/70" />
-            </div>
-            <span className="text-muted text-xs ml-2 tracking-widest uppercase">tayyab.profile</span>
-          </div>
+          <span className="text-sm font-bold text-cream">Profile</span>
           <button
             onClick={onClose}
+            aria-label="Close profile"
             className="clay-tile w-9 h-9 rounded-full text-muted hover:text-cream text-sm leading-none"
           >
             ✕
@@ -99,7 +142,7 @@ export default function ProfilePanel({ open, onClose }) {
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-3xl font-black text-cream tracking-tight">Tayyab Hussain</h2>
-              <p className="text-muted text-sm mt-1 tracking-wide">AI Engineer · ML Systems · Full-Stack AI</p>
+              <p className="text-muted text-sm mt-1 tracking-wide">AI Engineer, ML Systems, Full-Stack AI</p>
               <div className="flex flex-wrap gap-2 mt-4">
                 {['Python', 'TensorFlow', 'LangChain', 'FastAPI', 'React'].map(tag => (
                   <span key={tag} className="clay-pill px-3 py-1 text-xs text-lav font-bold tracking-wide">
@@ -118,9 +161,7 @@ export default function ProfilePanel({ open, onClose }) {
           {/* Contact row */}
           <div className="flex flex-wrap gap-4 mt-5 text-xs text-muted">
             <a href="mailto:igntayyab@gmail.com" className="hover:text-lav transition-colors">igntayyab@gmail.com</a>
-            <span className="text-[var(--line-strong)]">·</span>
             <a href="https://github.com/igntayyab" target="_blank" rel="noreferrer" className="hover:text-lav transition-colors">github.com/igntayyab</a>
-            <span className="text-[var(--line-strong)]">·</span>
             <span>+92 340 432 8229</span>
           </div>
         </div>
@@ -131,7 +172,7 @@ export default function ProfilePanel({ open, onClose }) {
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`py-3 mr-6 text-xs font-bold tracking-widest uppercase transition-all duration-200 border-b-2 ${
+              className={`py-3 mr-6 text-xs font-bold capitalize transition-colors duration-200 border-b-2 ${
                 activeTab === tab
                   ? 'text-lav border-lav'
                   : 'text-muted border-transparent hover:text-cream'
@@ -143,7 +184,7 @@ export default function ProfilePanel({ open, onClose }) {
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-8 py-7 space-y-6 scrollbar-thin">
+        <div className="flex-1 overflow-y-auto px-8 py-7 space-y-6">
 
           {/* EXPERIENCE */}
           {activeTab === 'experience' && experience.map((job, i) => (
@@ -170,11 +211,11 @@ export default function ProfilePanel({ open, onClose }) {
           {activeTab === 'projects' && (
             <div className="space-y-4">
               {projects.map((p, i) => (
-                <div key={i} className="clay-sm p-5 transition-all duration-300 group hover:-translate-y-1">
+                <div key={i} className="clay-sm p-5 transition-transform duration-300 group hover:-translate-y-1">
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <h3 className="text-cream text-sm font-extrabold group-hover:text-lav transition-colors">{p.name}</h3>
                   </div>
-                  <p className="text-lav/70 text-xs mb-3 tracking-wide font-bold">{p.stack}</p>
+                  <p className="text-lav text-xs mb-3 tracking-wide font-bold">{p.stack}</p>
                   <p className="text-muted text-xs leading-relaxed">{p.desc}</p>
                 </div>
               ))}
@@ -186,10 +227,10 @@ export default function ProfilePanel({ open, onClose }) {
             <div className="space-y-6">
               {Object.entries(skills).map(([category, items]) => (
                 <div key={category}>
-                  <p className="text-lav text-xs tracking-widest uppercase mb-3 font-bold">{category}</p>
+                  <p className="text-lav text-xs mb-3 font-bold">{category}</p>
                   <div className="flex flex-wrap gap-2">
                     {items.map(skill => (
-                      <span key={skill} className="clay-pill px-3 py-1.5 text-xs text-cream-soft font-semibold hover:text-lav transition-all duration-200">
+                      <span key={skill} className="clay-pill px-3 py-1.5 text-xs text-cream-soft font-semibold hover:text-lav transition-colors duration-200">
                         {skill}
                       </span>
                     ))}
@@ -225,7 +266,7 @@ export default function ProfilePanel({ open, onClose }) {
             href="mailto:igntayyab@gmail.com"
             className="clay-btn clay-btn-primary px-5 py-2.5 text-xs"
           >
-            Get in Touch →
+            Contact me
           </a>
         </div>
       </div>
