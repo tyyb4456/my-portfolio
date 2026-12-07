@@ -145,7 +145,7 @@ export default function ProfilePanel({ open, onClose }) {
               <p className="text-muted text-sm mt-1 tracking-wide">AI Engineer, ML Systems, Full-Stack AI</p>
               <div className="flex flex-wrap gap-2 mt-4">
                 {['Python', 'TensorFlow', 'LangChain', 'FastAPI', 'React'].map(tag => (
-                  <span key={tag} className="clay-pill px-3 py-1 text-xs text-lav font-bold tracking-wide">
+                  <span key={tag} className="clay-pill px-3 py-1 text-xs text-accent font-bold tracking-wide">
                     {tag}
                   </span>
                 ))}
@@ -160,8 +160,8 @@ export default function ProfilePanel({ open, onClose }) {
 
           {/* Contact row */}
           <div className="flex flex-wrap gap-4 mt-5 text-xs text-muted">
-            <a href="mailto:igntayyab@gmail.com" className="hover:text-lav transition-colors">igntayyab@gmail.com</a>
-            <a href="https://github.com/igntayyab" target="_blank" rel="noreferrer" className="hover:text-lav transition-colors">github.com/igntayyab</a>
+            <a href="mailto:igntayyab@gmail.com" className="hover:text-accent transition-colors">igntayyab@gmail.com</a>
+            <a href="https://github.com/igntayyab" target="_blank" rel="noreferrer" className="hover:text-accent transition-colors">github.com/igntayyab</a>
             <span>+92 340 432 8229</span>
           </div>
         </div>
@@ -174,7 +174,7 @@ export default function ProfilePanel({ open, onClose }) {
               onClick={() => setActiveTab(tab)}
               className={`py-3 mr-6 text-xs font-bold capitalize transition-colors duration-200 border-b-2 ${
                 activeTab === tab
-                  ? 'text-lav border-lav'
+                  ? 'text-accent border-accent'
                   : 'text-muted border-transparent hover:text-cream'
               }`}
             >
@@ -194,12 +194,12 @@ export default function ProfilePanel({ open, onClose }) {
                   <h3 className="text-cream font-extrabold text-base">{job.role}</h3>
                   <p className="text-muted text-xs mt-0.5">{job.company}</p>
                 </div>
-                <span className="text-lav text-xs shrink-0 ml-4">{job.period}</span>
+                <span className="text-accent text-xs shrink-0 ml-4">{job.period}</span>
               </div>
               <ul className="space-y-3">
                 {job.points.map((pt, j) => (
                   <li key={j} className="flex gap-3 text-sm text-muted leading-relaxed">
-                    <span className="text-lav/50 shrink-0 mt-0.5">→</span>
+                    <span className="text-accent/50 shrink-0 mt-0.5">→</span>
                     <span>{pt}</span>
                   </li>
                 ))}
@@ -213,9 +213,9 @@ export default function ProfilePanel({ open, onClose }) {
               {projects.map((p, i) => (
                 <div key={i} className="clay-sm p-5 transition-transform duration-300 group hover:-translate-y-1">
                   <div className="flex items-start justify-between gap-3 mb-2">
-                    <h3 className="text-cream text-sm font-extrabold group-hover:text-lav transition-colors">{p.name}</h3>
+                    <h3 className="text-cream text-sm font-extrabold group-hover:text-accent transition-colors">{p.name}</h3>
                   </div>
-                  <p className="text-lav text-xs mb-3 tracking-wide font-bold">{p.stack}</p>
+                  <p className="text-accent text-xs mb-3 tracking-wide font-bold">{p.stack}</p>
                   <p className="text-muted text-xs leading-relaxed">{p.desc}</p>
                 </div>
               ))}
@@ -227,10 +227,10 @@ export default function ProfilePanel({ open, onClose }) {
             <div className="space-y-6">
               {Object.entries(skills).map(([category, items]) => (
                 <div key={category}>
-                  <p className="text-lav text-xs mb-3 font-bold">{category}</p>
+                  <p className="text-accent text-xs mb-3 font-bold">{category}</p>
                   <div className="flex flex-wrap gap-2">
                     {items.map(skill => (
-                      <span key={skill} className="clay-pill px-3 py-1.5 text-xs text-cream-soft font-semibold hover:text-lav transition-colors duration-200">
+                      <span key={skill} className="clay-pill px-3 py-1.5 text-xs text-cream-soft font-semibold hover:text-accent transition-colors duration-200">
                         {skill}
                       </span>
                     ))}
@@ -248,7 +248,7 @@ export default function ProfilePanel({ open, onClose }) {
                   <div className="flex-1">
                     <div className="flex items-center justify-between mb-1">
                       <h3 className="text-cream text-sm font-extrabold">{a.title}</h3>
-                      <span className="text-lav text-xs font-bold">{a.year}</span>
+                      <span className="text-accent text-xs font-bold">{a.year}</span>
                     </div>
                     <p className="text-muted text-xs leading-relaxed">{a.desc}</p>
                   </div>

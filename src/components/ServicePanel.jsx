@@ -239,13 +239,13 @@ export default function ServicePanel({ service, onClose }) {
           <div className="px-8 py-8 border-b border-[var(--line)]">
             <div className="clay-tile w-16 h-16 mb-4">{service.icon}</div>
             <h2 className="text-3xl font-black text-cream tracking-tight mb-2">{service.title}</h2>
-            <p className="text-lav text-sm font-semibold mb-5">{data.tagline}</p>
+            <p className="text-accent text-sm font-semibold mb-5">{data.tagline}</p>
             <p className="text-muted text-sm leading-relaxed">{data.overview}</p>
           </div>
 
           {/* What you get */}
           <div className="px-8 py-7 border-b border-[var(--line)]">
-            <h3 className="text-sm text-lav font-bold mb-5">What you get</h3>
+            <h3 className="text-sm text-accent font-bold mb-5">What you get</h3>
             <ul className="space-y-3">
               {data.whatYouGet.map((item, i) => (
                 <li key={i} className="flex items-start gap-3 text-sm text-muted">
@@ -258,12 +258,12 @@ export default function ServicePanel({ service, onClose }) {
 
           {/* Process */}
           <div className="px-8 py-7 border-b border-[var(--line)]">
-            <h3 className="text-sm text-lav font-bold mb-6">The process</h3>
+            <h3 className="text-sm text-accent font-bold mb-6">The process</h3>
             <div className="space-y-5">
               {data.process.map((step, i) => (
                 <div key={i} className="flex gap-5 group">
                   <div className="clay-tile shrink-0 w-9 h-9 rounded-full group-hover:-translate-y-0.5 transition-transform duration-200">
-                    <span className="text-lav text-xs font-bold">{step.step}</span>
+                    <span className="text-accent text-xs font-bold">{step.step}</span>
                   </div>
                   <div className="pb-5 border-b border-[var(--line)] flex-1 last:border-0 last:pb-0">
                     <p className="text-cream text-sm font-extrabold mb-1">{step.title}</p>
@@ -276,10 +276,10 @@ export default function ServicePanel({ service, onClose }) {
 
           {/* Tech Stack */}
           <div className="px-8 py-7 border-b border-[var(--line)]">
-            <h3 className="text-sm text-lav font-bold mb-4">Tech stack</h3>
+            <h3 className="text-sm text-accent font-bold mb-4">Tech stack</h3>
             <div className="flex flex-wrap gap-2">
               {data.stack.map(tech => (
-                <span key={tech} className="clay-pill px-3 py-1.5 text-xs text-cream-soft font-semibold hover:text-lav transition-all duration-200">
+                <span key={tech} className="clay-pill px-3 py-1.5 text-xs text-cream-soft font-semibold hover:text-accent transition-all duration-200">
                   {tech}
                 </span>
               ))}
@@ -288,11 +288,11 @@ export default function ServicePanel({ service, onClose }) {
 
           {/* Use Cases */}
           <div className="px-8 py-7">
-            <h3 className="text-sm text-lav font-bold mb-4">Common use cases</h3>
+            <h3 className="text-sm text-accent font-bold mb-4">Common use cases</h3>
             <div className="grid grid-cols-1 gap-2">
               {data.useCases.map((uc, i) => (
                 <div key={i} className="flex items-center gap-3 text-sm text-muted">
-                  <span className="text-lav/50">→</span>
+                  <span className="text-accent/50">→</span>
                   {uc}
                 </div>
               ))}

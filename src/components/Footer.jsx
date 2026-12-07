@@ -45,7 +45,7 @@ export default function Footer() {
                     target="_blank"
                     rel="noreferrer"
                     aria-label={s.label}
-                    className="clay-tile w-11 h-11 rounded-full text-muted hover:text-lav transition-all duration-300 hover:-translate-y-1"
+                    className="clay-tile w-11 h-11 rounded-full text-muted hover:text-accent transition-all duration-300 hover:-translate-y-1"
                   >
                     {s.icon}
                   </a>
@@ -61,7 +61,7 @@ export default function Footer() {
                   <a
                     key={link}
                     href={`#${link.toLowerCase()}`}
-                    className="group block text-muted hover:text-lav hover:translate-x-2 transition-all duration-300 font-semibold"
+                    className="group block text-muted hover:text-accent hover:translate-x-2 transition-all duration-300 font-semibold"
                   >
                     {link}
                   </a>
@@ -73,13 +73,13 @@ export default function Footer() {
             <Reveal variant="up" delay={240} id="contact" className="scroll-mt-28">
               <h4 className="text-lg font-extrabold text-cream mb-6 tracking-wide">Get in Touch</h4>
               <div className="space-y-4">
-                <a href="mailto:igntayyab@gmail.com" className="flex items-center space-x-3 text-muted hover:text-lav hover:translate-x-1 transition-all duration-300">
+                <a href="mailto:igntayyab@gmail.com" className="flex items-center space-x-3 text-muted hover:text-accent hover:translate-x-1 transition-all duration-300">
                   <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 7.89a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                   </svg>
                   <span>igntayyab@gmail.com</span>
                 </a>
-                <a href="tel:+923404328229" className="flex items-center space-x-3 text-muted hover:text-lav hover:translate-x-1 transition-all duration-300">
+                <a href="tel:+923404328229" className="flex items-center space-x-3 text-muted hover:text-accent hover:translate-x-1 transition-all duration-300">
                   <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                   </svg>

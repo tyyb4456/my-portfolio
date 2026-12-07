@@ -1,17 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #101018;
-  --color-ink-2: #16161f;
-  --color-clay: #22222f;
-  --color-clay-2: #2b2b3b;
-  --color-lav: #a78bfa;
-  --color-lav-2: #8b7cf6;
+  --color-ink: #121210;
+  --color-ink-2: #171715;
+  --color-clay: #232320;
+  --color-clay-2: #2c2c27;
+  --color-accent: #34d399;
+  --color-accent-2: #10b981;
   --color-sky: #7dd3fc;
+  --color-amber: #fbbf24;
   --color-coral: #fca5a5;
   --color-mint: #6ee7b7;
-  --color-cream: #ececf7;
-  --color-muted: #9d9db5;
+  --color-cream: #eceae4;
+  --color-muted: #a6a199;
 
   --font-sans: 'Nunito', ui-rounded, 'Segoe UI', system-ui, sans-serif;
 
@@ -21,19 +22,19 @@
 @layer base {
   :root {
     --body-background:
-      radial-gradient(1200px 800px at 15% -10%, rgba(139, 124, 246, 0.14), transparent 60%),
-      radial-gradient(1000px 700px at 90% 10%, rgba(125, 211, 252, 0.09), transparent 55%),
-      radial-gradient(900px 700px at 50% 110%, rgba(252, 165, 165, 0.07), transparent 60%),
-      #101018;
-    --surface-solid: #20202b;
-    --panel-bg: #171722;
-    --skeleton: #1c1c27;
+      radial-gradient(1200px 800px at 15% -10%, rgba(52, 211, 153, 0.13), transparent 60%),
+      radial-gradient(1000px 700px at 90% 10%, rgba(125, 211, 252, 0.08), transparent 55%),
+      radial-gradient(900px 700px at 50% 110%, rgba(252, 165, 165, 0.05), transparent 60%),
+      #121210;
+    --surface-solid: #20201d;
+    --panel-bg: #171715;
+    --skeleton: #1c1c19;
     --line: rgba(255, 255, 255, 0.05);
     --line-strong: rgba(255, 255, 255, 0.1);
     --hover: rgba(255, 255, 255, 0.05);
     --dot: #ffffff;
-    --page-bg: #101018;
-    --media-fade: rgba(16, 16, 24, 0.65);
+    --page-bg: #121210;
+    --media-fade: rgba(18, 18, 16, 0.65);
     --panel-shadow: -30px 0 70px rgba(0, 0, 0, 0.65);
     color-scheme: dark;
   }
@@ -51,12 +52,12 @@
   }
 
   ::selection {
-    background: rgba(167, 139, 250, 0.35);
+    background: rgba(52, 211, 153, 0.32);
     color: #fff;
   }
 
   :where(a, button, [role='button'], input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid var(--color-lav);
+    outline: 2px solid var(--color-accent);
     outline-offset: 3px;
   }
 
@@ -64,22 +65,22 @@
     width: 10px;
   }
   ::-webkit-scrollbar-track {
-    background: #101018;
+    background: #121210;
   }
   ::-webkit-scrollbar-thumb {
-    background: #2c2c3c;
+    background: #2c2c28;
     border-radius: 999px;
-    border: 2px solid #101018;
+    border: 2px solid #121210;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #3a3a4e;
+    background: #3a3a34;
   }
 }
 
 @layer components {
   /* ── Clay surfaces ───────────────────────────────────────── */
   .clay {
-    background: linear-gradient(145deg, #2c2c3d 0%, #1b1b26 100%);
+    background: linear-gradient(145deg, #2c2c28 0%, #1b1b18 100%);
     border-radius: var(--radius-clay);
     box-shadow:
       12px 14px 30px rgba(0, 0, 0, 0.55),
@@ -89,7 +90,7 @@
   }
 
   .clay-sm {
-    background: linear-gradient(145deg, #292938 0%, #1c1c27 100%);
+    background: linear-gradient(145deg, #292925 0%, #1c1c19 100%);
     border-radius: 1.25rem;
     box-shadow:
       7px 8px 18px rgba(0, 0, 0, 0.5),
@@ -99,7 +100,7 @@
   }
 
   .clay-lg {
-    background: linear-gradient(145deg, #303043 0%, #1a1a25 100%);
+    background: linear-gradient(145deg, #30302c 0%, #1a1a17 100%);
     border-radius: 2.5rem;
     box-shadow:
       18px 20px 46px rgba(0, 0, 0, 0.6),
@@ -110,7 +111,7 @@
 
   /* Pressed / sunken clay (inputs, wells) */
   .clay-inset {
-    background: linear-gradient(145deg, #191922 0%, #21212d 100%);
+    background: linear-gradient(145deg, #191917 0%, #21211e 100%);
     border-radius: 1.25rem;
     box-shadow:
       inset 5px 5px 12px rgba(0, 0, 0, 0.55),
@@ -147,7 +148,7 @@
     border-radius: 999px;
     font-weight: 800;
     letter-spacing: 0.01em;
-    background: linear-gradient(145deg, #2d2d3e 0%, #1c1c27 100%);
+    background: linear-gradient(145deg, #2d2d29 0%, #1c1c19 100%);
     color: var(--color-cream);
     box-shadow:
       7px 8px 18px rgba(0, 0, 0, 0.5),
@@ -174,21 +175,21 @@
   }
 
   .clay-btn-primary {
-    background: linear-gradient(145deg, #b7a2ff 0%, #7c6af0 100%);
-    color: #171226;
+    background: linear-gradient(145deg, #34d399 0%, #059669 100%);
+    color: #04231a;
     box-shadow:
-      8px 10px 22px rgba(124, 106, 240, 0.4),
+      8px 10px 22px rgba(16, 185, 129, 0.4),
       -5px -5px 14px rgba(255, 255, 255, 0.05),
-      inset 2px 2px 5px rgba(255, 255, 255, 0.6),
-      inset -6px -6px 14px rgba(70, 48, 160, 0.4);
+      inset 2px 2px 5px rgba(255, 255, 255, 0.55),
+      inset -6px -6px 14px rgba(0, 80, 50, 0.4);
   }
   .clay-btn-primary:hover {
-    color: #120e20;
+    color: #031c14;
     box-shadow:
-      12px 14px 30px rgba(124, 106, 240, 0.5),
+      12px 14px 30px rgba(16, 185, 129, 0.5),
       -6px -6px 16px rgba(255, 255, 255, 0.06),
-      inset 2px 2px 6px rgba(255, 255, 255, 0.7),
-      inset -6px -6px 14px rgba(70, 48, 160, 0.4);
+      inset 2px 2px 6px rgba(255, 255, 255, 0.65),
+      inset -6px -6px 14px rgba(0, 80, 50, 0.4);
   }
 
   /* Invert light-colored logos only in dark mode */
@@ -202,7 +203,7 @@
     align-items: center;
     justify-content: center;
     border-radius: 1.1rem;
-    background: linear-gradient(145deg, #35304d 0%, #201d30 100%);
+    background: linear-gradient(145deg, #36332b 0%, #201e18 100%);
     box-shadow:
       6px 7px 16px rgba(0, 0, 0, 0.5),
       -4px -4px 12px rgba(255, 255, 255, 0.04),
@@ -213,7 +214,7 @@
   /* Soft pill */
   .clay-pill {
     border-radius: 999px;
-    background: linear-gradient(145deg, #262633 0%, #1a1a24 100%);
+    background: linear-gradient(145deg, #262623 0%, #1a1a17 100%);
     box-shadow:
       4px 5px 12px rgba(0, 0, 0, 0.45),
       -3px -3px 9px rgba(255, 255, 255, 0.03),
@@ -315,50 +316,51 @@
    Unlayered so these win over the layered @theme / component
    styles above. Toggled by data-theme="light" on <html>. */
 :root[data-theme='light'] {
-  --color-ink: #eae6f3;
-  --color-ink-2: #e2dcee;
-  --color-clay: #f1edf8;
-  --color-clay-2: #e6e0f1;
-  --color-lav: #6d5ae8;
-  --color-lav-2: #5a49d1;
+  --color-ink: #e9e8e3;
+  --color-ink-2: #e2e1db;
+  --color-clay: #f0efea;
+  --color-clay-2: #e6e4dd;
+  --color-accent: #047857;
+  --color-accent-2: #065f46;
   --color-sky: #0b8fc4;
+  --color-amber: #b45309;
   --color-coral: #e06e6e;
   --color-mint: #0f9d75;
-  --color-cream: #241f33;
-  --color-muted: #655f7a;
+  --color-cream: #26241f;
+  --color-muted: #6b665c;
 
   --body-background:
-    radial-gradient(1200px 800px at 15% -10%, rgba(139, 124, 246, 0.2), transparent 60%),
-    radial-gradient(1000px 700px at 90% 10%, rgba(125, 211, 252, 0.18), transparent 55%),
-    radial-gradient(900px 700px at 50% 110%, rgba(252, 165, 165, 0.16), transparent 60%),
-    #ece8f4;
-  --surface-solid: #f4f1fa;
-  --panel-bg: #f2eef9;
-  --skeleton: #e2dced;
-  --line: rgba(58, 47, 88, 0.1);
-  --line-strong: rgba(58, 47, 88, 0.2);
-  --hover: rgba(58, 47, 88, 0.06);
-  --dot: rgba(58, 47, 88, 0.75);
-  --page-bg: #ece8f4;
-  --media-fade: rgba(236, 232, 244, 0.55);
-  --panel-shadow: -30px 0 70px rgba(110, 100, 150, 0.35);
+    radial-gradient(1200px 800px at 15% -10%, rgba(16, 185, 129, 0.18), transparent 60%),
+    radial-gradient(1000px 700px at 90% 10%, rgba(125, 211, 252, 0.16), transparent 55%),
+    radial-gradient(900px 700px at 50% 110%, rgba(252, 165, 165, 0.1), transparent 60%),
+    #eceae3;
+  --surface-solid: #f4f3ee;
+  --panel-bg: #f2f1ec;
+  --skeleton: #e3e1db;
+  --line: rgba(60, 56, 44, 0.1);
+  --line-strong: rgba(60, 56, 44, 0.2);
+  --hover: rgba(60, 56, 44, 0.06);
+  --dot: rgba(60, 56, 44, 0.75);
+  --page-bg: #eceae3;
+  --media-fade: rgba(236, 234, 227, 0.55);
+  --panel-shadow: -30px 0 70px rgba(120, 114, 98, 0.35);
   color-scheme: light;
 }
 
 :root[data-theme='light'] ::selection {
-  background: rgba(109, 90, 232, 0.25);
-  color: #1a1428;
+  background: rgba(4, 120, 87, 0.22);
+  color: #04231a;
 }
 
 :root[data-theme='light'] ::-webkit-scrollbar-track {
-  background: #ece8f4;
+  background: #eceae3;
 }
 :root[data-theme='light'] ::-webkit-scrollbar-thumb {
-  background: #cdc5de;
-  border-color: #ece8f4;
+  background: #d0cdc3;
+  border-color: #eceae3;
 }
 :root[data-theme='light'] ::-webkit-scrollbar-thumb:hover {
-  background: #b8aed0;
+  background: #bab6aa;
 }
 
 /* Clay surfaces */
@@ -367,110 +369,109 @@
 }
 
 :root[data-theme='light'] .clay {
-  background: linear-gradient(145deg, #f8f5fd 0%, #e6e0f1 100%);
+  background: linear-gradient(145deg, #f8f7f2 0%, #e6e4dd 100%);
   box-shadow:
-    12px 14px 30px rgba(158, 149, 188, 0.45),
+    12px 14px 30px rgba(150, 145, 132, 0.45),
     -8px -8px 22px rgba(255, 255, 255, 0.9),
     inset 2px 2px 5px rgba(255, 255, 255, 0.95),
-    inset -8px -8px 18px rgba(178, 168, 205, 0.35);
+    inset -8px -8px 18px rgba(168, 163, 150, 0.35);
 }
 
 :root[data-theme='light'] .clay-sm {
-  background: linear-gradient(145deg, #f7f4fc 0%, #e8e2f2 100%);
+  background: linear-gradient(145deg, #f7f6f1 0%, #e8e6df 100%);
   box-shadow:
-    7px 8px 18px rgba(158, 149, 188, 0.4),
+    7px 8px 18px rgba(150, 145, 132, 0.4),
     -5px -5px 14px rgba(255, 255, 255, 0.95),
     inset 1.5px 1.5px 4px rgba(255, 255, 255, 0.95),
-    inset -5px -5px 12px rgba(178, 168, 205, 0.3);
+    inset -5px -5px 12px rgba(168, 163, 150, 0.3);
 }
 
 :root[data-theme='light'] .clay-lg {
-  background: linear-gradient(145deg, #faf7fe 0%, #e4ddef 100%);
+  background: linear-gradient(145deg, #faf9f4 0%, #e4e2da 100%);
   box-shadow:
-    18px 20px 46px rgba(158, 149, 188, 0.5),
+    18px 20px 46px rgba(150, 145, 132, 0.5),
     -10px -10px 30px rgba(255, 255, 255, 0.95),
     inset 2px 2px 6px rgba(255, 255, 255, 0.98),
-    inset -10px -10px 24px rgba(178, 168, 205, 0.38);
+    inset -10px -10px 24px rgba(168, 163, 150, 0.38);
 }
 
 :root[data-theme='light'] .clay-inset {
-  background: linear-gradient(145deg, #e3dced 0%, #efeaf7 100%);
+  background: linear-gradient(145deg, #e3e1da 0%, #efeee8 100%);
   box-shadow:
-    inset 5px 5px 12px rgba(158, 149, 188, 0.5),
+    inset 5px 5px 12px rgba(150, 145, 132, 0.5),
     inset -4px -4px 10px rgba(255, 255, 255, 0.95);
 }
 
 :root[data-theme='light'] .clay-hover:hover {
   box-shadow:
-    16px 20px 40px rgba(158, 149, 188, 0.55),
+    16px 20px 40px rgba(150, 145, 132, 0.55),
     -8px -8px 24px rgba(255, 255, 255, 0.95),
     inset 2px 2px 6px rgba(255, 255, 255, 0.98),
-    inset -8px -8px 18px rgba(178, 168, 205, 0.38);
+    inset -8px -8px 18px rgba(168, 163, 150, 0.38);
 }
 :root[data-theme='light'] .clay-hover:active {
   box-shadow:
-    6px 8px 18px rgba(158, 149, 188, 0.45),
+    6px 8px 18px rgba(150, 145, 132, 0.45),
     -4px -4px 12px rgba(255, 255, 255, 0.9),
-    inset 4px 4px 10px rgba(158, 149, 188, 0.4),
+    inset 4px 4px 10px rgba(150, 145, 132, 0.4),
     inset -2px -2px 6px rgba(255, 255, 255, 0.7);
 }
 
 :root[data-theme='light'] .clay-btn {
-  background: linear-gradient(145deg, #faf7fe 0%, #e7e1f2 100%);
+  background: linear-gradient(145deg, #faf9f4 0%, #e7e5de 100%);
   color: var(--color-cream);
   box-shadow:
-    7px 8px 18px rgba(158, 149, 188, 0.42),
+    7px 8px 18px rgba(150, 145, 132, 0.42),
     -4px -4px 12px rgba(255, 255, 255, 0.9),
     inset 1.5px 1.5px 4px rgba(255, 255, 255, 0.98),
-    inset -5px -5px 12px rgba(178, 168, 205, 0.35);
+    inset -5px -5px 12px rgba(168, 163, 150, 0.35);
 }
 :root[data-theme='light'] .clay-btn:hover {
-  color: #120e20;
+  color: #031c14;
   box-shadow:
-    10px 12px 24px rgba(158, 149, 188, 0.5),
+    10px 12px 24px rgba(150, 145, 132, 0.5),
     -5px -5px 14px rgba(255, 255, 255, 0.95),
     inset 2px 2px 5px rgba(255, 255, 255, 0.98),
-    inset -5px -5px 12px rgba(178, 168, 205, 0.35);
+    inset -5px -5px 12px rgba(168, 163, 150, 0.35);
 }
 :root[data-theme='light'] .clay-btn:active {
   box-shadow:
-    inset 4px 4px 10px rgba(158, 149, 188, 0.5),
+    inset 4px 4px 10px rgba(150, 145, 132, 0.5),
     inset -3px -3px 8px rgba(255, 255, 255, 0.8);
 }
 
 :root[data-theme='light'] .clay-btn-primary {
-  background: linear-gradient(145deg, #b7a2ff 0%, #7c6af0 100%);
-  color: #171226;
+  background: linear-gradient(145deg, #34d399 0%, #059669 100%);
+  color: #04231a;
   box-shadow:
-    8px 10px 22px rgba(124, 106, 240, 0.35),
+    8px 10px 22px rgba(16, 185, 129, 0.35),
     -5px -5px 14px rgba(255, 255, 255, 0.9),
-    inset 2px 2px 5px rgba(255, 255, 255, 0.65),
-    inset -6px -6px 14px rgba(70, 48, 160, 0.35);
+    inset 2px 2px 5px rgba(255, 255, 255, 0.6),
+    inset -6px -6px 14px rgba(0, 80, 50, 0.35);
 }
 :root[data-theme='light'] .clay-btn-primary:hover {
-  color: #120e20;
+  color: #031c14;
   box-shadow:
-    12px 14px 30px rgba(124, 106, 240, 0.42),
+    12px 14px 30px rgba(16, 185, 129, 0.42),
     -6px -6px 16px rgba(255, 255, 255, 0.9),
-    inset 2px 2px 6px rgba(255, 255, 255, 0.75),
-    inset -6px -6px 14px rgba(70, 48, 160, 0.35);
+    inset 2px 2px 6px rgba(255, 255, 255, 0.7),
+    inset -6px -6px 14px rgba(0, 80, 50, 0.35);
 }
 
 :root[data-theme='light'] .clay-tile {
-  background: linear-gradient(145deg, #f3effb 0%, #e1daee 100%);
+  background: linear-gradient(145deg, #f3f2ec 0%, #e1dfd7 100%);
   box-shadow:
-    6px 7px 16px rgba(158, 149, 188, 0.42),
+    6px 7px 16px rgba(150, 145, 132, 0.42),
     -4px -4px 12px rgba(255, 255, 255, 0.9),
     inset 2px 2px 5px rgba(255, 255, 255, 0.98),
-    inset -5px -5px 12px rgba(178, 168, 205, 0.32);
+    inset -5px -5px 12px rgba(168, 163, 150, 0.32);
 }
 
 :root[data-theme='light'] .clay-pill {
-  background: linear-gradient(145deg, #f6f2fc 0%, #e7e1f2 100%);
+  background: linear-gradient(145deg, #f6f5f0 0%, #e7e5de 100%);
   box-shadow:
-    4px 5px 12px rgba(158, 149, 188, 0.38),
+    4px 5px 12px rgba(150, 145, 132, 0.38),
     -3px -3px 9px rgba(255, 255, 255, 0.9),
     inset 1px 1px 3px rgba(255, 255, 255, 0.98),
-    inset -3px -3px 8px rgba(178, 168, 205, 0.3);
+    inset -3px -3px 8px rgba(168, 163, 150, 0.3);
 }
-

@@ -30,7 +30,7 @@ export default function ThemeToggle() {
       aria-label={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
       aria-pressed={isLight}
       title={isLight ? 'Switch to dark mode' : 'Switch to light mode'}
-      className="clay-tile w-10 h-10 rounded-full text-muted hover:text-lav transition-colors duration-300 shrink-0"
+      className="clay-tile w-10 h-10 rounded-full text-muted hover:text-accent transition-colors duration-300 shrink-0"
     >
       <span className="relative block w-5 h-5">
         <svg

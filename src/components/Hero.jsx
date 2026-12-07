@@ -4,7 +4,7 @@ import ProfilePanel from './ProfilePanel'
 const coreStack = [
   {
     label: 'Machine Learning',
-    color: 'text-lav',
+    color: 'text-accent',
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1m0-12.8l-2.1 2.1M7.7 16.3l-2.1 2.1" />
@@ -23,7 +23,7 @@ const coreStack = [
   },
   {
     label: 'RAG',
-    color: 'text-mint',
+    color: 'text-amber',
     icon: (
       <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" d="M4 6.5A2.5 2.5 0 016.5 4H20v13H6.5A2.5 2.5 0 004 19.5v-13z" />
@@ -171,7 +171,7 @@ export default function Hero() {
                 style={{ transitionDelay: '100ms' }}
               >
                 <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-lav" />
+                  <span className="w-2 h-2 rounded-full bg-accent" />
                   <p className="text-xs font-bold text-muted">Currently building</p>
                 </div>
                 <p className="mt-2 text-2xl font-black text-cream leading-tight">LLM &amp; RAG systems</p>

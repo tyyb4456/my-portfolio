@@ -104,7 +104,7 @@ function ProjectCard({ project, index }) {
           <h3 className="relative text-2xl sm:text-3xl lg:text-4xl font-black text-cream leading-tight tracking-tight">
             {project.title}
           </h3>
-          <p className="relative mt-3 text-xs font-bold tracking-wide text-lav">{project.tech}</p>
+          <p className="relative mt-3 text-xs font-bold tracking-wide text-accent">{project.tech}</p>
           <p className="relative mt-5 text-muted leading-relaxed">{project.desc}</p>
 
           <a
