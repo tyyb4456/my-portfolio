@@ -1,122 +1,71 @@
-import { useEffect, useRef, useState } from 'react'
 import Reveal from './Reveal'
+import useTilt from '../hooks/useTilt'
+import { profile, projects } from '../data'
 
-const projects = [
-  {
-    id: 'wellai',
-    title: 'WellAI – AI Health Assistant',
-    tech: 'Python, LangChain, FastAPI, React, RAG',
-    desc: 'A retrieval-augmented health assistant that answers questions over medical documents with grounded, personalised guidance. Recognised at a competitive hackathon demo.',
-    img: 'pexels-cottonbro-6153354.webp',
-    url: 'https://github.com/igntayyab',
-  },
-  {
-    id: 'pneumonia',
-    title: 'Pneumonia & Disease Detection',
-    tech: 'TensorFlow, Keras, CNN, Transfer Learning',
-    desc: 'Medical imaging and agricultural disease classifiers built with transfer learning and augmentation, reaching 90%+ test accuracy on real-world datasets.',
-    img: 'pexels-pavel-danilyuk-8438923.webp',
-    url: 'https://github.com/igntayyab',
-  },
-  {
-    id: 'gemma-rag',
-    title: 'Gemma RAG System',
-    tech: 'Python, LangGraph, LangChain, ChromaDB',
-    desc: 'A modular RAG pipeline powered by Gemma for document-based Q&A, with optimised chunking, retrieval and citation-aware responses.',
-    img: 'pexels-marketingtuig-185576.webp',
-    url: 'https://github.com/igntayyab',
-  },
-  {
-    id: 'stock-forecast',
-    title: 'Stock Price Forecasting',
-    tech: 'Python, LSTM, Scikit-learn, Time Series',
-    desc: 'LSTM and ensemble-based forecasting on Google, Meta and NVIDIA stock data, benchmarked against competitive RMSE baselines.',
-    img: 'pexels-ron-lach-9783353.webp',
-    url: 'https://github.com/igntayyab',
-  },
-  {
-    id: 'heart-disease',
-    title: 'Heart Disease & Bank Churn',
-    tech: 'Scikit-learn, XGBoost, SHAP',
-    desc: 'Gradient-boosted predictive models with SHAP explainability, hitting 87% AUC on bank churn and supporting transparent medical risk analysis.',
-    img: 'pexels-shvetsa-4226215.webp',
-    url: 'https://github.com/igntayyab',
-  },
-  {
-    id: 'sales-app',
-    title: 'Sales Management App',
-    tech: 'React, FastAPI, REST API',
-    desc: 'A full-stack production app actively used by local SMBs for inventory tracking, sales operations and real-time analytics.',
-    img: 'pexels-thisisengineering-3913031.webp',
-    url: 'https://github.com/igntayyab',
-  },
-]
-
-function LazyImage({ src, alt }) {
-  const [loaded, setLoaded] = useState(false)
-  const [inView, setInView] = useState(false)
-  const wrapRef = useRef(null)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setInView(true); observer.disconnect() } },
-      { rootMargin: '300px' }
-    )
-    if (wrapRef.current) observer.observe(wrapRef.current)
-    return () => observer.disconnect()
-  }, [])
-
+function ProjectVisual({ project }) {
+  const { metric, pipeline } = project
   return (
-    <div ref={wrapRef} className="absolute inset-0">
-      {!loaded && <div className="absolute inset-0 bg-[var(--skeleton)] animate-pulse" />}
-      {inView && (
-        <img
-          src={src}
-          alt={alt}
-          loading="lazy"
-          decoding="async"
-          onLoad={() => setLoaded(true)}
-          className={`w-full h-full object-cover transition-[opacity,transform] duration-500 ease-out group-hover:scale-105 ${loaded ? 'opacity-100' : 'opacity-0'}`}
-        />
-      )}
+    <div className="project-visual clay-inset relative h-full min-h-[240px] md:min-h-[380px] p-7 md:p-9 flex flex-col justify-between">
+      <div className="depth-2">
+        <p className="text-6xl md:text-7xl font-black text-accent leading-none tracking-tight">{metric.value}</p>
+        <p className="mt-3 text-sm font-bold text-muted">{metric.label}</p>
+      </div>
+
+      <ol className="depth-1 mt-10 flex flex-wrap items-center gap-x-2 gap-y-3" aria-label="Pipeline">
+        {pipeline.map((step, i) => (
+          <li key={step} className="flex items-center gap-2">
+            <span className="clay-pill px-3 py-1.5 text-xs font-bold text-cream-soft whitespace-nowrap">{step}</span>
+            {i < pipeline.length - 1 && (
+              <svg className="w-4 h-4 text-accent shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-5-5l5 5-5 5" />
+              </svg>
+            )}
+          </li>
+        ))}
+      </ol>
     </div>
   )
 }
 
 function ProjectCard({ project, index }) {
+  const tiltRef = useTilt(4)
   const reverse = index % 2 === 1
 
   return (
     <article
-      className="clay group overflow-hidden md:sticky"
-      style={{ top: `calc(6rem + ${index * 2}rem)`, zIndex: index + 1 }}
+      className="tilt-stage md:sticky"
+      style={{ top: `calc(6rem + ${index * 1.5}rem)`, zIndex: index + 1 }}
+      aria-labelledby={`project-${project.id}`}
     >
-      <div className="grid grid-cols-1 md:grid-cols-2">
+      <div ref={tiltRef} className="tilt clay p-3 md:p-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+          <div className={reverse ? 'md:order-2' : ''}>
+            <ProjectVisual project={project} />
+          </div>
 
-        {/* Visual */}
-        <div className={`relative min-h-[260px] sm:min-h-[300px] md:min-h-[420px] ${reverse ? 'md:order-2' : ''}`}>
-          <LazyImage src={`/${project.img}`} alt={project.title} />
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--media-fade)] via-transparent to-transparent" />
+          <div className="depth-1 flex flex-col justify-center p-5 sm:p-7 md:p-8">
+            <p className="text-xs font-black text-muted-soft">{String(index + 1).padStart(2, '0')}</p>
+            <h3 id={`project-${project.id}`} className="mt-2 text-3xl lg:text-4xl font-black text-cream leading-tight tracking-tight">
+              {project.title}
+            </h3>
+            <p className="mt-1.5 text-sm font-bold text-cream-soft">{project.subtitle}</p>
+            <p className="mt-5 text-muted leading-relaxed">{project.desc}</p>
+
+            <ul className="mt-6 flex flex-wrap gap-2" aria-label="Tech used">
+              {project.tech.map((t) => (
+                <li key={t} className="text-xs font-bold text-accent px-2.5 py-1 rounded-full border border-[var(--line-strong)]">
+                  {t}
+                </li>
+              ))}
+            </ul>
+
+            {project.url && (
+              <a href={project.url} target="_blank" rel="noreferrer" className="clay-btn mt-7 px-6 py-3 text-sm w-fit">
+                View project
+              </a>
+            )}
+          </div>
         </div>
-
-        {/* Content */}
-        <div className="relative flex flex-col justify-center p-7 sm:p-9 md:p-10 lg:p-12">
-          <h3 className="relative text-2xl sm:text-3xl lg:text-4xl font-black text-cream leading-tight tracking-tight">
-            {project.title}
-          </h3>
-          <p className="relative mt-3 text-xs font-bold tracking-wide text-accent">{project.tech}</p>
-          <p className="relative mt-5 text-muted leading-relaxed">{project.desc}</p>
-
-          <a
-            href={project.url}
-            target="_blank"
-            rel="noreferrer"
-            className="clay-btn mt-7 px-6 py-3 text-sm w-fit"
-          >
-            View on GitHub
-          </a>
-        </div>
-
       </div>
     </article>
   )
@@ -124,19 +73,25 @@ function ProjectCard({ project, index }) {
 
 export default function Projects() {
   return (
-    <section id="projects" className="relative px-6 pb-28 pt-16">
-      <Reveal variant="up" className="relative text-center mb-16 md:mb-20">
-        <h2 className="text-5xl md:text-6xl font-black text-cream mb-6 tracking-tight">
-          Featured Work
-        </h2>
+    <section id="projects" className="relative px-6 pb-24 pt-16 scroll-mt-20">
+      <Reveal variant="up" className="max-w-6xl mx-auto mb-14 md:mb-16">
+        <h2 className="text-5xl md:text-6xl font-black text-cream tracking-tight">Selected work</h2>
+        <p className="mt-4 text-muted max-w-xl leading-relaxed">
+          Six things I've built, from image classifiers to a RAG system to an app that runs a small business.
+        </p>
       </Reveal>
 
-      <div className="relative max-w-6xl mx-auto space-y-16 md:space-y-24">
+      <div className="relative max-w-6xl mx-auto space-y-10 md:space-y-20">
         {projects.map((project, i) => (
           <ProjectCard key={project.id} project={project} index={i} />
         ))}
       </div>
 
+      <div className="max-w-6xl mx-auto mt-14 text-center">
+        <a href={profile.github} target="_blank" rel="noreferrer" className="clay-btn px-7 py-3 text-sm">
+          More on GitHub
+        </a>
+      </div>
     </section>
   )
 }

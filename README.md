@@ -1,16 +1,46 @@
-# React + Vite
+# Tayyab Hussain, portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Personal site for Tayyab Hussain, AI engineer (ML, RAG / LLM apps, full-stack AI).
 
-Currently, two official plugins are available:
+The hero is a live 3D neural network built with Three.js through React Three Fiber.
+Signals pass forward through the layers, and the network follows your mouse and the scroll position.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Stack
 
-## React Compiler
+- React 19 + Vite
+- Tailwind CSS v4 (clay-style surfaces in `src/index.css`, light and dark themes)
+- three.js + @react-three/fiber for the hero scene (lazy-loaded, paused off-screen, static under reduced motion)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Run it
 
-## Expanding the ESLint configuration
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # production build in dist/
+npm run lint
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Editing content
+
+All text lives in **`src/data.js`**: profile, projects, skills, services, experience and achievements.
+Every section and the profile panel read from it.
+
+To link a project, set its `url`. To link proof for an achievement (Kaggle profile, certificate), set its `url`.
+The button only appears once a link is set.
+
+## Structure
+
+```
+src/
+  data.js               all site content
+  hooks/
+    useModal.js         focus trap, scroll lock, exit animation for dialogs
+    useTilt.js          pointer-driven 3D card tilt
+    useTheme.js         current light/dark theme
+  components/
+    Hero.jsx            intro + 3D scene
+    HeroScene.jsx       the neural network (three.js)
+    Projects.jsx        stacked, tilting project cards
+    About.jsx, Skills.jsx, Services.jsx, Contact.jsx, Footer.jsx
+    ProfilePanel.jsx    slide-over with experience, projects, skills, achievements
+```

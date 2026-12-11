@@ -1,92 +1,41 @@
-import { useCallback, useState } from 'react'
-import ServicePanel from './ServicePanel'
 import Reveal from './Reveal'
-
-const services = [
-  {
-    title: 'ML & Deep Learning',
-    desc: 'End-to-end ML pipelines, computer vision, and deep learning models for real-world problems.',
-    sub: 'Ask me about ML projects',
-    icon: (
-      <svg className="h-12 w-12 text-accent" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-        <path d="M4 4h16v12H4z" /><path d="M8 20h8" /><path d="M10 16h4" />
-      </svg>
-    ),
-  },
-  {
-    title: 'LLM & RAG Systems',
-    desc: 'Retrieval-augmented generation pipelines, document Q&A, and LangChain-powered AI apps.',
-    sub: 'Inquire about LLM development',
-    icon: (
-      <svg className="h-12 w-12 text-accent" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-        <path d="M4 20h16M4 4l7.5 7.5" /><path d="M14.5 12.5l5 5" />
-      </svg>
-    ),
-  },
-  {
-    title: 'Full-Stack AI Apps',
-    desc: 'Production-ready web applications powered by AI — React frontend, FastAPI backend, deployed on cloud.',
-    sub: 'Learn about full-stack AI',
-    icon: (
-      <svg className="h-12 w-12 text-accent" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-        <path d="M12 12c2.5 0 4.5-2 4.5-4.5S14.5 3 12 3 7.5 5 7.5 7.5 9.5 12 12 12zM19 21v-2c0-2.5-5-3.9-7-4s-7 1.5-7 4v2" />
-        <path d="M15 9h6v6" />
-      </svg>
-    ),
-  },
-]
+import { services } from '../data'
 
 export default function Services() {
-  const [selectedService, setSelectedService] = useState(null)
-  const closePanel = useCallback(() => setSelectedService(null), [])
-
   return (
-    <>
-      <section id="services" className="relative py-24 px-6">
-        <div className="max-w-6xl mx-auto">
+    <section id="services" className="relative py-24 px-6 scroll-mt-20">
+      <div className="max-w-6xl mx-auto">
 
-          <Reveal variant="up" className="mb-14 text-center">
-            <h2 className="text-4xl md:text-5xl font-black mb-5 tracking-tight text-cream">
-              My Services
-            </h2>
-            <p className="text-lg text-muted max-w-2xl mx-auto leading-relaxed">
-              From training deep learning models to deploying full-stack AI systems, I build end-to-end
-              solutions that work in production, not just in notebooks.
-            </p>
-            <a
-              href="mailto:igntayyab@gmail.com"
-              className="clay-btn clay-btn-primary mt-7 px-7 py-3 text-sm"
-            >
-              Contact me
-            </a>
-          </Reveal>
+        <Reveal variant="up" className="mb-12">
+          <h2 className="text-4xl md:text-5xl font-black tracking-tight text-cream">What I can build for you</h2>
+          <p className="mt-4 text-muted max-w-xl leading-relaxed">
+            Available for freelance work. Each of these is something I've already built for myself or a client.
+          </p>
+        </Reveal>
 
-          <Reveal variant="up" delay={100}>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {services.map((service) => (
-                <div
-                  key={service.title}
-                  className="clay clay-hover p-7 group flex flex-col h-full"
-                >
-                  <div className="clay-tile w-16 h-16 mb-5">{service.icon}</div>
-                  <h3 className="text-xl font-extrabold mb-2 text-cream">{service.title}</h3>
-                  <p className="text-muted mb-4 flex-1 leading-relaxed">{service.desc}</p>
-                  <p className="text-sm text-accent font-bold mb-4">{service.sub}</p>
-                  <button
-                    onClick={() => setSelectedService(service)}
-                    className="text-cream-soft hover:text-accent text-sm font-extrabold w-fit"
-                  >
-                    Read more
-                  </button>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {services.map((service, i) => (
+            <Reveal key={service.title} variant="up" delay={i * 90}>
+              <div className="clay p-7 h-full flex flex-col">
+                <p className="text-xs font-black text-accent">{String(i + 1).padStart(2, '0')}</p>
+                <h3 className="mt-3 text-2xl font-black text-cream">{service.title}</h3>
+                <p className="mt-3 text-muted leading-relaxed">{service.desc}</p>
+                <ul className="mt-6 space-y-2.5 border-t border-[var(--line)] pt-5">
+                  {service.points.map((pt) => (
+                    <li key={pt} className="flex items-start gap-2.5 text-sm font-semibold text-cream-soft">
+                      <svg className="w-4 h-4 mt-0.5 text-accent shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24" aria-hidden="true">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                      {pt}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Reveal>
+          ))}
         </div>
-      </section>
 
-      <ServicePanel service={selectedService} onClose={closePanel} />
-    </>
+      </div>
+    </section>
   )
 }

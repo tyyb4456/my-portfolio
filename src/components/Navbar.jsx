@@ -1,14 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import ThemeToggle from './ThemeToggle'
 
-const navLinks = ['About', 'Services', 'Skills', 'Projects']
+// Same order as the page.
+const navLinks = [
+  { id: 'projects', label: 'Work' },
+  { id: 'about', label: 'About' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'services', label: 'Services' },
+]
 
 export default function Navbar() {
   const [hidden, setHidden] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [active, setActive] = useState(null)
   const lastY = useRef(0)
   const ticking = useRef(false)
+  const navRef = useRef(null)
 
+  // Hide on scroll down, show on scroll up.
   useEffect(() => {
     const onScroll = () => {
       if (ticking.current) return
@@ -24,14 +33,37 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [menuOpen])
 
+  // Highlight the section currently in the middle of the viewport.
+  useEffect(() => {
+    const ids = [...navLinks.map((l) => l.id), 'contact']
+    const els = ids.map((id) => document.getElementById(id)).filter(Boolean)
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id) })
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    )
+    els.forEach((el) => obs.observe(el))
+    return () => obs.disconnect()
+  }, [])
+
+  // Close mobile menu on Escape or outside click.
   useEffect(() => {
     if (!menuOpen) return
-    const onKey = (e) => {
-      if (e.key === 'Escape') setMenuOpen(false)
-    }
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false) }
+    const onDown = (e) => { if (!navRef.current?.contains(e.target)) setMenuOpen(false) }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onDown)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onDown)
+    }
   }, [menuOpen])
+
+  const linkClass = (id) =>
+    `block px-4 py-1.5 rounded-full text-sm font-bold transition-colors duration-300 ${
+      active === id ? 'text-cream bg-[var(--hover)]' : 'text-muted hover:text-cream hover:bg-[var(--hover)]'
+    }`
 
   return (
     <div
@@ -39,35 +71,29 @@ export default function Navbar() {
         hidden ? '-translate-y-[180%]' : 'translate-y-0'
       }`}
     >
-      <nav className="clay-sm relative flex justify-between items-center gap-4 px-5 py-3 md:px-6">
-        {/* Logo */}
-        <a href="#hero" className="text-xl font-black tracking-tight group cursor-pointer select-none">
-          <span className="text-cream">tayyab</span>
-          <span className="text-muted group-hover:text-cream transition-colors duration-300">.ai</span>
+      <nav ref={navRef} aria-label="Main" className="clay-sm relative flex justify-between items-center gap-4 px-5 py-3 md:px-6">
+        <a href="#hero" className="text-xl font-black tracking-tight text-cream select-none">
+          Tayyab<span className="text-accent">.</span>
         </a>
 
-        {/* Desktop nav links */}
         <ul className="hidden md:flex items-center gap-1 clay-inset rounded-full px-2 py-1.5">
           {navLinks.map((link) => (
-            <li key={link}>
+            <li key={link.id}>
               <a
-                href={`#${link.toLowerCase()}`}
-                className="block px-4 py-1.5 rounded-full text-sm font-bold text-muted hover:text-cream hover:bg-[var(--hover)] transition-colors duration-300"
+                href={`#${link.id}`}
+                aria-current={active === link.id ? 'true' : undefined}
+                className={linkClass(link.id)}
               >
-                {link}
+                {link.label}
               </a>
             </li>
           ))}
         </ul>
 
-        {/* Theme toggle + CTA + mobile menu */}
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <a
-            href="#contact"
-            className="hidden sm:inline-flex clay-btn px-5 py-2 text-sm"
-          >
-            Contact me
+          <a href="#contact" className="hidden sm:inline-flex clay-btn clay-btn-primary px-5 py-2 text-sm">
+            Contact
           </a>
           <button
             type="button"
@@ -87,33 +113,23 @@ export default function Navbar() {
           </button>
         </div>
 
-        {/* Mobile menu */}
         {menuOpen && (
-          <div
-            id="mobile-menu"
-            className="md:hidden absolute top-[calc(100%+0.6rem)] left-0 right-0 clay p-3"
-          >
+          <div id="mobile-menu" className="md:hidden absolute top-[calc(100%+0.6rem)] left-0 right-0 clay p-3">
             <ul className="flex flex-col">
-              {navLinks.map((link) => (
-                <li key={link}>
+              {[...navLinks, { id: 'contact', label: 'Contact' }].map((link) => (
+                <li key={link.id}>
                   <a
-                    href={`#${link.toLowerCase()}`}
+                    href={`#${link.id}`}
                     onClick={() => setMenuOpen(false)}
-                    className="block px-4 py-2.5 rounded-2xl text-sm font-bold text-muted hover:text-cream hover:bg-[var(--hover)] transition-colors duration-200"
+                    aria-current={active === link.id ? 'true' : undefined}
+                    className={`block px-4 py-3 rounded-2xl text-base font-bold transition-colors duration-200 ${
+                      active === link.id ? 'text-cream bg-[var(--hover)]' : 'text-muted hover:text-cream hover:bg-[var(--hover)]'
+                    }`}
                   >
-                    {link}
+                    {link.label}
                   </a>
                 </li>
               ))}
-              <li>
-                <a
-                  href="#contact"
-                  onClick={() => setMenuOpen(false)}
-                  className="block px-4 py-2.5 rounded-2xl text-sm font-bold text-cream hover:bg-[var(--hover)] transition-colors duration-200"
-                >
-                  Contact
-                </a>
-              </li>
             </ul>
           </div>
         )}
