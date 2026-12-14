@@ -2,8 +2,8 @@
 
 Personal site for Tayyab Hussain, AI engineer (ML, RAG / LLM apps, full-stack AI).
 
-The hero is a live 3D neural network built with Three.js through React Three Fiber.
-Signals pass forward through the layers, and the network follows your mouse and the scroll position.
+The hero is a cutout portrait standing inside a live 3D neural network (Three.js through React Three Fiber).
+The network passes behind the head and in front of the chest, and leans with your mouse.
 
 ## Stack
 
@@ -38,8 +38,8 @@ src/
     useTilt.js          pointer-driven 3D card tilt
     useTheme.js         current light/dark theme
   components/
-    Hero.jsx            intro + 3D scene
-    HeroScene.jsx       the neural network (three.js)
+    Hero.jsx            intro, portrait and 3D scene
+    HeroScene.jsx       the neural network around the portrait (three.js)
     Projects.jsx        stacked, tilting project cards
     About.jsx, Skills.jsx, Services.jsx, Contact.jsx, Footer.jsx
     ProfilePanel.jsx    slide-over with experience, projects, skills, achievements

@@ -1,38 +1,52 @@
-import { Canvas, useFrame } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
-// A small feed-forward network. Each layer is a ring of nodes so the
-// net has real depth when it rotates; pulses run input -> output.
-const LAYERS = [4, 7, 9, 7, 3]
-const LAYER_GAP = 1.45
-const PULSES = 34
+// A small feed-forward network laid out as concentric rings around the
+// portrait. Signals run from the inner ring outwards. All sizes are in
+// "portrait heights", so the net scales with the photo.
+const RINGS = [
+  { count: 10, radius: 0.35 },
+  { count: 14, radius: 0.41 },
+  { count: 18, radius: 0.475 },
+]
+const LINKS = 3 // each node feeds its nearest few nodes in the next ring
+const PULSES = 26
+const TILT = 0.23 // radians; low in front of the chest, high behind the head
+const CENTER_Y = 0.61 // ring centre, measured down from the top of the photo
+const DRIFT = 7 // px the portrait moves with the pointer
 
 const PALETTE = {
-  dark: { node: '#34d399', edge: '#a6a199', pulse: '#d1fae5', dust: '#7dd3fc', edgeOpacity: 0.16 },
-  light: { node: '#047857', edge: '#3a372f', pulse: '#059669', dust: '#0b8fc4', edgeOpacity: 0.14 },
+  dark: { node: '#34d399', edge: '#a6a199', pulse: '#d1fae5', fog: '#121210', edgeOpacity: 0.3 },
+  light: { node: '#047857', edge: '#5f8f7d', pulse: '#059669', fog: '#eceae3', edgeOpacity: 0.75 },
+}
+
+// Deterministic jitter, so the layout is identical on every visit.
+const jitter = (n) => {
+  const s = Math.sin(n * 127.1) * 43758.5453
+  return (s - Math.floor(s)) * 2 - 1
 }
 
 function buildNetwork() {
   const nodes = []
-  const layers = []
-  LAYERS.forEach((count, li) => {
-    const x = (li - (LAYERS.length - 1) / 2) * LAYER_GAP
-    const r = 0.3 + count * 0.16
-    const ids = []
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * Math.PI * 2 + li * 0.7
-      nodes.push(new THREE.Vector3(x, Math.cos(a) * r, Math.sin(a) * r))
-      ids.push(nodes.length - 1)
-    }
-    layers.push(ids)
-  })
+  const rings = RINGS.map(({ count, radius }, ri) =>
+    Array.from({ length: count }, (_, i) => {
+      const id = nodes.length
+      const angle = ((i + jitter(id + 1) * 0.22) / count) * Math.PI * 2 + ri * 0.4
+      const r = radius + jitter(id + 40) * 0.018
+      nodes.push(new THREE.Vector3(Math.cos(angle) * r, jitter(id + 80) * 0.03, Math.sin(angle) * r))
+      return id
+    })
+  )
 
   const edges = []
   const outgoing = nodes.map(() => [])
-  for (let l = 0; l < layers.length - 1; l++) {
-    for (const a of layers[l]) {
-      for (const b of layers[l + 1]) {
+  for (let r = 0; r < rings.length - 1; r++) {
+    for (const a of rings[r]) {
+      const nearest = [...rings[r + 1]]
+        .sort((m, n) => nodes[a].distanceTo(nodes[m]) - nodes[a].distanceTo(nodes[n]))
+        .slice(0, LINKS)
+      for (const b of nearest) {
         outgoing[a].push(edges.length)
         edges.push([a, b])
       }
@@ -45,48 +59,34 @@ function buildNetwork() {
     nodes[b].toArray(linePositions, i * 6 + 3)
   })
 
-  return { nodes, edges, outgoing, inputs: layers[0], linePositions }
+  return { nodes, edges, outgoing, inputs: rings[0], linePositions }
 }
 
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)]
 
-function Network({ colors, animate, pointer }) {
+function Network({ colors, animate, pointer, portraitRef }) {
   const net = useMemo(buildNetwork, [])
-  const group = useRef()
+  const texture = useLoader(THREE.TextureLoader, portraitRef.current.src)
+  const { size, viewport, invalidate } = useThree()
+  const unit = viewport.height / size.height // world units per CSS pixel at z = 0
+
+  const root = useRef()
+  const tilt = useRef()
+  const spin = useRef()
+  const occluder = useRef()
   const nodeMesh = useRef()
   const pulseMesh = useRef()
+  const drift = useRef({ x: 0, y: 0 })
+  const occluderHome = useRef({ x: 0, y: 0 })
   const dummy = useMemo(() => new THREE.Object3D(), [])
-  const tmp = useMemo(() => new THREE.Vector3(), [])
 
   const activation = useMemo(() => new Float32Array(net.nodes.length), [net])
-  const pulses = useMemo(
-    () =>
-      Array.from({ length: PULSES }, () => {
-        // Start pulses spread across the whole net so it looks busy at once.
-        const edge = Math.floor(Math.random() * net.edges.length)
-        return { edge, t: Math.random(), speed: 0.55 + Math.random() * 0.6 }
-      }),
-    [net]
-  )
+  const pulses = useRef(null)
 
-  const dust = useMemo(() => {
-    const p = new Float32Array(700 * 3)
-    for (let i = 0; i < 700; i++) {
-      const r = 3.2 + Math.random() * 3.5
-      const th = Math.random() * Math.PI * 2
-      const ph = Math.acos(2 * Math.random() - 1)
-      p[i * 3] = r * Math.sin(ph) * Math.cos(th)
-      p[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th) * 0.7
-      p[i * 3 + 2] = r * Math.cos(ph)
-    }
-    return p
-  }, [])
-
-  // Lay out nodes once (and on every frame while animating).
   const layoutNodes = () => {
     net.nodes.forEach((p, i) => {
       dummy.position.copy(p)
-      dummy.scale.setScalar(1 + activation[i] * 0.9)
+      dummy.scale.setScalar(1 + activation[i] * 0.7)
       dummy.updateMatrix()
       nodeMesh.current.setMatrixAt(i, dummy.matrix)
     })
@@ -94,10 +94,9 @@ function Network({ colors, animate, pointer }) {
   }
 
   const layoutPulses = () => {
-    pulses.forEach((pl, i) => {
+    pulses.current.forEach((pl, i) => {
       const [a, b] = net.edges[pl.edge]
-      tmp.lerpVectors(net.nodes[a], net.nodes[b], pl.t)
-      dummy.position.copy(tmp)
+      dummy.position.lerpVectors(net.nodes[a], net.nodes[b], pl.t)
       dummy.scale.setScalar(1)
       dummy.updateMatrix()
       pulseMesh.current.setMatrixAt(i, dummy.matrix)
@@ -105,18 +104,39 @@ function Network({ colors, animate, pointer }) {
     pulseMesh.current.instanceMatrix.needsUpdate = true
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // Spread signals over the whole net so it is already running on arrival.
+    pulses.current = Array.from({ length: PULSES }, () => ({
+      edge: Math.floor(Math.random() * net.edges.length),
+      t: Math.random(),
+      speed: 0.4 + Math.random() * 0.45,
+    }))
     layoutNodes()
     layoutPulses()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Line the 3D scene up with the <img> on the page.
+  useLayoutEffect(() => {
+    const img = portraitRef.current
+    const h = img.offsetHeight
+    const cx = (img.offsetLeft + img.offsetWidth / 2 - size.width / 2) * unit
+    const top = (size.height / 2 - img.offsetTop) * unit
+
+    occluderHome.current = { x: cx, y: top - (h / 2) * unit }
+    occluder.current.position.set(cx, occluderHome.current.y, 0)
+    occluder.current.scale.set(img.offsetWidth * unit, h * unit, 1)
+    root.current.position.set(0, top - h * CENTER_Y * unit, 0)
+    root.current.scale.setScalar(h * unit)
+    invalidate()
+  }, [portraitRef, size, unit, invalidate])
+
   useFrame((state, delta) => {
     if (!animate) return
     const dt = Math.min(delta, 0.05)
 
-    // Forward pass: move pulses, light up the node they reach, hop on.
-    for (const pl of pulses) {
+    // Forward pass: move signals, light up the node they reach, hop on.
+    for (const pl of pulses.current) {
       pl.t += dt * pl.speed
       if (pl.t >= 1) {
         const target = net.edges[pl.edge][1]
@@ -126,58 +146,67 @@ function Network({ colors, animate, pointer }) {
         pl.t = 0
       }
     }
-    for (let i = 0; i < activation.length; i++) activation[i] *= Math.exp(-dt * 3.2)
-
+    for (let i = 0; i < activation.length; i++) activation[i] *= Math.exp(-dt * 3)
     layoutNodes()
     layoutPulses()
 
-    // Pointer + scroll steer the whole net; slow idle sway on top.
-    const g = group.current
-    const time = state.clock.elapsedTime
-    const scroll = window.scrollY / window.innerHeight
-    const targetY = pointer.current.x * 0.55 + scroll * 1.2 + Math.sin(time * 0.25) * 0.25 - 0.35
-    const targetX = -pointer.current.y * 0.35 + 0.18
-    g.rotation.y += (targetY - g.rotation.y) * 0.05
-    g.rotation.x += (targetX - g.rotation.x) * 0.05
-    g.position.y = Math.sin(time * 0.6) * 0.08
+    spin.current.rotation.y += dt * 0.07
+
+    // The ring leans with the pointer; the portrait shifts a few pixels with it.
+    const ease = 1 - Math.exp(-dt * 4)
+    const { x, y } = pointer.current
+    tilt.current.rotation.x += (TILT + y * 0.06 - tilt.current.rotation.x) * ease
+    tilt.current.rotation.z += (-x * 0.07 - tilt.current.rotation.z) * ease
+
+    const d = drift.current
+    d.x += (x * DRIFT - d.x) * ease
+    d.y += (y * DRIFT * 0.4 - d.y) * ease
+    portraitRef.current.style.transform = `translate3d(${d.x.toFixed(2)}px, ${d.y.toFixed(2)}px, 0)`
+    occluder.current.position.x = occluderHome.current.x + d.x * unit
+    occluder.current.position.y = occluderHome.current.y - d.y * unit
   })
 
   return (
-    <group ref={group} rotation={[0.18, -0.35, 0]}>
-      <lineSegments>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[net.linePositions, 3]} />
-        </bufferGeometry>
-        <lineBasicMaterial color={colors.edge} transparent opacity={colors.edgeOpacity} depthWrite={false} />
-      </lineSegments>
+    <>
+      {/* Invisible cutout of the portrait. It only writes depth, so whatever
+          passes behind the person is hidden and the sharp <img> shows through. */}
+      <mesh ref={occluder} renderOrder={-1}>
+        <planeGeometry />
+        <meshBasicMaterial map={texture} alphaTest={0.5} colorWrite={false} />
+      </mesh>
 
-      <instancedMesh ref={nodeMesh} args={[undefined, undefined, net.nodes.length]}>
-        <sphereGeometry args={[0.085, 24, 24]} />
-        <meshStandardMaterial
-          color={colors.node}
-          emissive={colors.node}
-          emissiveIntensity={0.55}
-          roughness={0.35}
-          metalness={0.1}
-        />
-      </instancedMesh>
+      <group ref={root}>
+        <group ref={tilt} rotation={[TILT, 0, 0]}>
+          <group ref={spin}>
+            <lineSegments>
+              <bufferGeometry>
+                <bufferAttribute attach="attributes-position" args={[net.linePositions, 3]} />
+              </bufferGeometry>
+              <lineBasicMaterial color={colors.edge} transparent opacity={colors.edgeOpacity} depthWrite={false} />
+            </lineSegments>
 
-      <instancedMesh ref={pulseMesh} args={[undefined, undefined, PULSES]}>
-        <sphereGeometry args={[0.035, 12, 12]} />
-        <meshBasicMaterial color={colors.pulse} toneMapped={false} />
-      </instancedMesh>
+            <instancedMesh ref={nodeMesh} args={[undefined, undefined, net.nodes.length]} frustumCulled={false}>
+              <sphereGeometry args={[0.0078, 24, 24]} />
+              <meshStandardMaterial
+                color={colors.node}
+                emissive={colors.node}
+                emissiveIntensity={0.4}
+                roughness={0.4}
+              />
+            </instancedMesh>
 
-      <points>
-        <bufferGeometry>
-          <bufferAttribute attach="attributes-position" args={[dust, 3]} />
-        </bufferGeometry>
-        <pointsMaterial color={colors.dust} size={0.022} transparent opacity={0.45} sizeAttenuation depthWrite={false} />
-      </points>
-    </group>
+            <instancedMesh ref={pulseMesh} args={[undefined, undefined, PULSES]} frustumCulled={false}>
+              <sphereGeometry args={[0.0038, 12, 12]} />
+              <meshBasicMaterial color={colors.pulse} toneMapped={false} />
+            </instancedMesh>
+          </group>
+        </group>
+      </group>
+    </>
   )
 }
 
-export default function HeroScene({ theme = 'dark', active = true, reduceMotion = false }) {
+export default function HeroScene({ theme = 'dark', active = true, reduceMotion = false, portraitRef }) {
   const colors = PALETTE[theme] ?? PALETTE.dark
   const pointer = useRef({ x: 0, y: 0 })
 
@@ -185,6 +214,7 @@ export default function HeroScene({ theme = 'dark', active = true, reduceMotion 
   useEffect(() => {
     if (reduceMotion) return
     const onMove = (e) => {
+      if (e.pointerType === 'touch') return
       pointer.current.x = (e.clientX / window.innerWidth) * 2 - 1
       pointer.current.y = (e.clientY / window.innerHeight) * 2 - 1
     }
@@ -194,15 +224,16 @@ export default function HeroScene({ theme = 'dark', active = true, reduceMotion 
 
   return (
     <Canvas
-      camera={{ position: [0, 0, 9.4], fov: 42 }}
-      dpr={[1, 1.5]}
+      camera={{ position: [0, 0, 14], fov: 28 }}
+      dpr={[1, 1.75]}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       frameloop={reduceMotion ? 'demand' : active ? 'always' : 'never'}
     >
-      <ambientLight intensity={0.6} />
-      <pointLight position={[4, 5, 6]} intensity={40} />
-      <pointLight position={[-5, -3, 2]} intensity={12} color={colors.dust} />
-      <Network colors={colors} animate={!reduceMotion} pointer={pointer} />
+      {/* Far side of the ring fades into the page */}
+      <fog attach="fog" args={[colors.fog, 12, 23]} />
+      <ambientLight intensity={0.7} />
+      <directionalLight position={[3, 6, 8]} intensity={2.2} />
+      <Network colors={colors} animate={!reduceMotion} pointer={pointer} portraitRef={portraitRef} />
     </Canvas>
   )
 }

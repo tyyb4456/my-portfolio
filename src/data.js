@@ -9,6 +9,7 @@ export const profile = {
   github: 'https://github.com/igntayyab',
   linkedin: 'https://linkedin.com/in/igntayyab',
   photo: '/tayyab-hussain.webp',
+  cutout: '/tayyab-cutout.webp', // same photo, transparent background (hero)
   education: { school: 'Bahauddin Zakariya University', short: 'BZU, Multan', degree: 'BS Information Technology', cgpa: '3.40', years: '2022 – 2026' },
 }
 
