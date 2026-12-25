@@ -77,7 +77,7 @@ export default function Projects() {
       <Reveal variant="up" className="max-w-6xl mx-auto mb-14 md:mb-16">
         <h2 className="text-5xl md:text-6xl font-black text-cream tracking-tight">Selected work</h2>
         <p className="mt-4 text-muted max-w-xl leading-relaxed">
-          Seven things I've built, from an AI field-service platform to image classifiers to an app that runs a small business.
+          Five AI apps I've built, for field service teams, clinics, farmers, debaters and fabric shops.
         </p>
       </Reveal>
 
