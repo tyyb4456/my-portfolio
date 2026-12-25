@@ -17,6 +17,16 @@ export const profile = {
 // TODO: give each project its own repo / demo URL in `url`.
 export const projects = [
   {
+    id: 'fieldops-ai',
+    title: 'FieldOps AI',
+    subtitle: 'Chat-first field service, from complaint to confirmed fix',
+    tech: ['LangGraph', 'LangChain', 'FastAPI', 'PostgreSQL', 'Celery', 'Redis', 'React', 'TypeScript'],
+    desc: 'Customers report a problem in chat, admins review and assign it, and technicians do the job with an AI assistant. A LangGraph workflow moves each complaint along, while people confirm the actions and fixed rules rank the technicians. In active development; document search is being built now.',
+    metric: { value: '3 roles', label: 'customer, admin and technician, each with their own assistant' },
+    pipeline: ['Chat report', 'Admin review', 'AI investigation', 'Technician', 'Customer confirms'],
+    url: 'https://github.com/tyyb4456/fieldOps-Ai-FYP',
+  },
+  {
     id: 'wellai',
     title: 'WellAI',
     subtitle: 'Health assistant over medical documents',
@@ -79,10 +89,10 @@ export const projects = [
 ]
 
 export const skillGroups = [
-  { name: 'LLMs & RAG', items: ['LangChain', 'LangGraph', 'ChromaDB', 'Pinecone', 'HuggingFace', 'Prompt design'] },
+  { name: 'LLMs & RAG', items: ['LangChain', 'LangGraph', 'ChromaDB', 'Pinecone', 'pgvector', 'HuggingFace', 'Prompt design'] },
   { name: 'ML & Deep Learning', items: ['TensorFlow', 'PyTorch', 'Keras', 'Scikit-learn', 'XGBoost', 'OpenCV'] },
-  { name: 'Backend & Deploy', items: ['FastAPI', 'Docker', 'Azure', 'Git', 'SQL'] },
-  { name: 'Languages & Web', items: ['Python', 'JavaScript', 'React', 'C++'] },
+  { name: 'Backend & Deploy', items: ['FastAPI', 'PostgreSQL', 'Redis', 'Celery', 'Docker', 'Azure', 'Git', 'SQL'] },
+  { name: 'Languages & Web', items: ['Python', 'JavaScript', 'TypeScript', 'React', 'C++'] },
 ]
 
 export const services = [
