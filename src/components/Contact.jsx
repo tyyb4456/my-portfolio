@@ -33,7 +33,10 @@ export default function Contact() {
             </button>
           </div>
 
-          <div className="mt-8 flex items-center justify-center gap-6 text-sm font-bold">
+          <div className="mt-8 flex items-center justify-center flex-wrap gap-x-6 gap-y-2 text-sm font-bold">
+            <a href={`tel:${profile.phone.replace(/\s/g, '')}`} className="text-muted hover:text-accent transition-colors">
+              {profile.phone}
+            </a>
             <a href={profile.linkedin} target="_blank" rel="noreferrer" className="text-muted hover:text-accent transition-colors">
               LinkedIn
             </a>

@@ -63,6 +63,7 @@ export default function ProfilePanel({ open, onClose }) {
 
           <div className="flex flex-wrap gap-x-5 gap-y-1 mt-4 text-sm font-bold">
             <a href={`mailto:${profile.email}`} className="text-muted hover:text-accent transition-colors">{profile.email}</a>
+            <a href={`tel:${profile.phone.replace(/\s/g, '')}`} className="text-muted hover:text-accent transition-colors">{profile.phone}</a>
             <a href={profile.github} target="_blank" rel="noreferrer" className="text-muted hover:text-accent transition-colors">GitHub</a>
             <a href={profile.linkedin} target="_blank" rel="noreferrer" className="text-muted hover:text-accent transition-colors">LinkedIn</a>
           </div>
